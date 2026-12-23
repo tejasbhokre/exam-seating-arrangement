@@ -1,0 +1,474 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Seating Arrangement</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 28px 6%;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            color: #cbd5e1;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 22px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px #0f172a0d;
+        }
+
+        .card h3 {
+            margin: 0 0 12px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #1d4ed8;
+        }
+
+        .status {
+            color: #15803d;
+            font-size: 20px;
+        }
+
+        section {
+            margin-top: 32px;
+        }
+
+        section h2 {
+            margin-bottom: 14px;
+            font-size: 21px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0f172a0d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 13px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #eaf0ff;
+            color: #172554;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        #message {
+            margin: 20px 0;
+            color: #b91c1c;
+        }
+
+        footer {
+            padding: 24px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 22px;
+            }
+
+            main {
+                padding: 0 12px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>Exam Seating Arrangement</h1>
+    <p>Student, examination, room and seating management dashboard</p>
+</header>
+
+<main>
+    <div class="cards">
+        <div class="card">
+            <h3>Total Students</h3>
+            <div class="number" id="student-count">Loading...</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Exams</h3>
+            <div class="number" id="exam-count">Loading...</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Rooms</h3>
+            <div class="number" id="room-count">Loading...</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Seats</h3>
+            <div class="number" id="seat-count">Loading...</div>
+        </div>
+
+        <div class="card">
+            <h3>Allocated Seats</h3>
+            <div class="number" id="allocation-count">Loading...</div>
+        </div>
+
+        <div class="card">
+            <h3>Invigilators</h3>
+            <div class="number" id="invigilator-count">Loading...</div>
+        </div>
+
+        <div class="card">
+            <h3>Database Connection</h3>
+            <div class="number status" id="db-status">Checking...</div>
+        </div>
+    </div>
+
+    <p id="message" role="alert"></p>
+
+    <section>
+        <h2>Students</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll Number</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                    </tr>
+                </thead>
+                <tbody id="students-body">
+                    <tr><td colspan="4">Loading students...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h2>Examinations</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Exam</th>
+                        <th>Date</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                    </tr>
+                </thead>
+                <tbody id="exams-body">
+                    <tr><td colspan="4">Loading exams...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h2>Examination Rooms</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Room Number</th>
+                        <th>Building</th>
+                        <th>Floor</th>
+                        <th>Capacity</th>
+                    </tr>
+                </thead>
+                <tbody id="rooms-body">
+                    <tr><td colspan="4">Loading rooms...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h2>Seats</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Seat ID</th>
+                        <th>Room Number</th>
+                        <th>Seat Number</th>
+                    </tr>
+                </thead>
+                <tbody id="seats-body">
+                    <tr><td colspan="3">Loading seats...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h2>Seating Allocations</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Allocation ID</th>
+                        <th>Student</th>
+                        <th>Exam</th>
+                        <th>Room</th>
+                        <th>Seat Number</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="allocations-body">
+                    <tr><td colspan="6">Loading allocations...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h2>Invigilators</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody id="invigilators-body">
+                    <tr><td colspan="3">Loading invigilators...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer>
+    Exam Seating Arrangement Management System
+</footer>
+
+<script>
+async function fetchData(url) {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error('Unable to load ' + url);
+    }
+
+    return response.json();
+}
+
+function addRow(tbody, values) {
+    const row = document.createElement('tr');
+
+    values.forEach(value => {
+        const cell = document.createElement('td');
+        cell.textContent = value ?? '';
+        row.appendChild(cell);
+    });
+
+    tbody.appendChild(row);
+}
+
+function showEmpty(tbody, message, columns) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+
+    cell.colSpan = columns;
+    cell.textContent = message;
+    row.appendChild(cell);
+    tbody.appendChild(row);
+}
+
+function fillTable(tbodyId, records, columns, emptyMessage) {
+    const tbody = document.getElementById(tbodyId);
+    tbody.replaceChildren();
+
+    if (!records.length) {
+        showEmpty(tbody, emptyMessage, columns);
+        return;
+    }
+
+    records.forEach(record => addRow(record && tbody, []));
+}
+
+function renderTable(tbodyId, records, getValues, columns, emptyMessage) {
+    const tbody = document.getElementById(tbodyId);
+    tbody.replaceChildren();
+
+    if (!records.length) {
+        showEmpty(tbody, emptyMessage, columns);
+        return;
+    }
+
+    records.forEach(record => addRow(tbody, getValues(record)));
+}
+
+async function loadDashboard() {
+    const message = document.getElementById('message');
+
+    try {
+        const [
+            students,
+            exams,
+            rooms,
+            seats,
+            allocations,
+            invigilators
+        ] = await Promise.all([
+            fetchData('/api/students/'),
+            fetchData('/api/exams/'),
+            fetchData('/api/rooms/'),
+            fetchData('/api/seats/'),
+            fetchData('/api/allocations/'),
+            fetchData('/api/invigilators/')
+        ]);
+
+        document.getElementById('student-count').textContent = students.length;
+        document.getElementById('exam-count').textContent = exams.length;
+        document.getElementById('room-count').textContent = rooms.length;
+        document.getElementById('seat-count').textContent = seats.length;
+        document.getElementById('allocation-count').textContent = allocations.length;
+        document.getElementById('invigilator-count').textContent = invigilators.length;
+        document.getElementById('db-status').textContent = 'Connected';
+
+        renderTable('students-body', students, student => [
+            student.roll_no,
+            student.student_name,
+            student.email,
+            student.phone
+        ], 4, 'No students found.');
+
+        renderTable('exams-body', exams, exam => [
+            exam.exam_name,
+            exam.exam_date,
+            exam.start_time,
+            exam.end_time
+        ], 4, 'No exams found.');
+
+        renderTable('rooms-body', rooms, room => [
+            room.room_no,
+            room.building,
+            room.floor,
+            room.capacity
+        ], 4, 'No rooms found.');
+
+        const roomById = Object.fromEntries(
+            rooms.map(room => [room.room_id, room])
+        );
+
+        const seatById = Object.fromEntries(
+            seats.map(seat => [seat.seat_id, seat])
+        );
+
+        const studentById = Object.fromEntries(
+            students.map(student => [student.student_id, student])
+        );
+
+        const examById = Object.fromEntries(
+            exams.map(exam => [exam.exam_id, exam])
+        );
+
+        renderTable('seats-body', seats, seat => [
+            seat.seat_id,
+            roomById[seat.room]?.room_no ?? ('Room ID ' + seat.room),
+            seat.seat_no
+        ], 3, 'No seats found.');
+
+        renderTable('allocations-body', allocations, allocation => {
+            const seat = seatById[allocation.seat];
+            const student = studentById[allocation.student];
+            const exam = examById[allocation.exam];
+            const room = seat ? roomById[seat.room] : null;
+
+            return [
+                allocation.allocation_id,
+                student
+                    ? student.roll_no + ' - ' + student.student_name
+                    : 'Student ID ' + allocation.student,
+                exam ? exam.exam_name : 'Exam ID ' + allocation.exam,
+                room ? room.room_no : 'Not available',
+                seat ? seat.seat_no : 'Not available',
+                allocation.allocation_status || 'Not specified'
+            ];
+        }, 6, 'No seating allocations found.');
+
+        renderTable('invigilators-body', invigilators, person => [
+            person.invigilator_name,
+            person.phone,
+            person.email
+        ], 3, 'No invigilators found.');
+
+    } catch (error) {
+        document.getElementById('db-status').textContent = 'Error';
+        message.textContent =
+            'Could not load dashboard data. Check that Django is running and all six APIs work. Details: '
+            + error.message;
+    }
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

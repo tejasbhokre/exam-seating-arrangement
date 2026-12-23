@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Seating Arrangement</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fc;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: white;
+            padding: 24px 32px;
+        }
+
+        header h1 { margin: 0 0 8px; }
+        header p { margin: 0; color: #dbeafe; }
+
+        main {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome { margin-bottom: 24px; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0f172a0d;
+        }
+
+        .card h2 { font-size: 18px; margin-top: 0; }
+        .card p { color: #64748b; line-height: 1.6; }
+
+        .button {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 7px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .button:hover { background: #1d4ed8; }
+        .button:disabled { opacity: 0.6; cursor: wait; }
+
+        .result-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-wrap: anywhere;
+        }
+
+        .result-item h3 { color: #1e3a8a; margin-bottom: 8px; }
+        .result-item p { margin-bottom: 0; }
+
+        .status { color: #475569; margin-bottom: 12px; }
+
+        label {
+            display: block;
+            margin: 14px 0 7px;
+            font-weight: bold;
+        }
+
+        select {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            padding: 11px;
+            margin-bottom: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        .notice {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 12px;
+            border-radius: 5px;
+            color: #1e40af;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            header { padding: 22px 20px; }
+            main { margin-top: 24px; }
+            .card { padding: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Exam Seating Arrangement</h1>
+        <p>Manage examinations, rooms and student seating</p>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <h2>Welcome to the Dashboard</h2>
+            <p>Manage your exam seating arrangements from one place.</p>
+        </section>
+
+        <section class="cards">
+            <!-- Examinations -->
+            <article class="card">
+                <h2>Examinations</h2>
+                <p>View exams and select an examination for seating allocation.</p>
+                <button class="button" onclick="loadExams()">View Exams</button>
+            </article>
+
+            <!-- Students -->
+            <article class="card">
+                <h2>Students</h2>
+                <p>View student information and examination registrations.</p>
+                <button class="button" onclick="loadStudents()">View Students</button>
+            </article>
+
+            <!-- Seating Arrangement -->
+            <article class="card">
+                <h2>Seating Arrangement</h2>
+                <p>View existing allocations or generate seating for a selected examination.</p>
+                <button class="button" onclick="loadSeating()">Manage Seating</button>
+
+                <div style="margin-top: 15px;">
+                    <label for="exam-select">Select Examination:</label>
+                    <select id="exam-select">
+                        <option value="">Loading examinations...</option>
+                    </select>
+
+                    <button class="button" id="generate-button" onclick="generateSeating()">
+                        Generate Seating
+                    </button>
+                    <p class="status" id="generation-status" aria-live="polite"></p>
+                </div>
+            </article>
+        </section>
+
+        <!-- Exam results -->
+        <section class="card" id="exam-results" style="margin-top: 20px; display: none;">
+            <h2>Available Examinations</h2>
+            <div id="exam-list"></div>
+        </section>
+
+        <!-- Student results -->
+        <section class="card" id="student-results" style="margin-top: 20px; display: none;">
+            <h2>Student Information</h2>
+            <div id="student-list"></div>
+        </section>
+
+        <!-- Seating results -->
+        <section class="card" id="seating-results" style="margin-top: 20px; display: none;">
+            <h2>Seating Allocations</h2>
+            <p class="status" id="seating-status"></p>
+            <div id="seating-list"></div>
+        </section>
+    </main>
+
+    <footer>Exam Seating Arrangement System</footer>
+
+    <script>
+        // Accept either a plain list or paginated API results.
+        function getRecords(data) {
+            if (Array.isArray(data)) return data;
+            if (data && Array.isArray(data.results)) return data.results;
+            return null;
+        }
+
+        // Display API fields as text to avoid inserting HTML from API data.
+        function displayRecords(container, records, emptyMessage) {
+            container.replaceChildren();
+
+            if (records.length === 0) {
+                container.textContent = emptyMessage;
+                return;
+            }
+
+            records.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'result-item';
+
+                const details = document.createElement('p');
+                details.textContent = Object.entries(record)
+                    .map(([key, value]) => {
+                        const formattedValue =
+                            value === null || value === undefined
+                                ? '—'
+                                : typeof value === 'object'
+                                    ? JSON.stringify(value)
+                                    : String(value);
+                        return `${key}: ${formattedValue}`;
+                    })
+                    .join(' | ');
+
+                item.appendChild(details);
+                container.appendChild(item);
+            });
+        }
+
+        // Load examinations into the View Exams section.
+        async function loadExams() {
+            const results = document.getElementById('exam-results');
+            const examList = document.getElementById('exam-list');
+
+            results.style.display = 'block';
+            examList.textContent = 'Loading exams...';
+
+            try {
+                const response = await fetch('/api/exams/');
+                if (!response.ok) throw new Error('Could not load exams.');
+
+                const exams = getRecords(await response.json());
+                if (!exams) throw new Error('Unexpected exam API response.');
+
+                examList.replaceChildren();
+
+                if (exams.length === 0) {
+                    examList.textContent = 'No examinations found.';
+                    return;
+                }
+
+                exams.forEach(exam => {
+                    const item = document.createElement('div');
+                    item.className = 'result-item';
+
+                    const title = document.createElement('h3');
+                    title.textContent = exam.exam_name || 'Unnamed examination';
+
+                    const details = document.createElement('p');
+                    details.textContent =
+                        `Exam ID: ${exam.exam_id ?? exam.id ?? 'Not available'} | ` +
+                        `Date: ${exam.exam_date || 'Not available'} | ` +
+                        `Time: ${exam.start_time || 'Not available'} - ` +
+                        `${exam.end_time || 'Not available'}`;
+
+                    item.append(title, details);
+                    examList.appendChild(item);
+                });
+            } catch (error) {
+                examList.textContent =
+                    'Unable to load exams. Check that Django and the exams API are running.';
+                console.error('Error loading exams:', error);
+            }
+        }
+
+        // Fill the examination dropdown.
+        async function loadExamOptions() {
+            const select = document.getElementById('exam-select');
+
+            try {
+                const response = await fetch('/api/exams/');
+                if (!response.ok) throw new Error('Could not load examinations.');
+
+                const exams = getRecords(await response.json());
+                if (!exams) throw new Error('Unexpected exam API response.');
+
+                select.replaceChildren();
+
+                const firstOption = document.createElement('option');
+                firstOption.value = '';
+                firstOption.textContent = exams.length
+                    ? 'Choose an examination'
+                    : 'No examinations available';
+                select.appendChild(firstOption);
+
+                exams.forEach(exam => {
+                    const examId = exam.exam_id ?? exam.id;
+                    if (examId === undefined || examId === null) return;
+
+                    const option = document.createElement('option');
+                    option.value = String(examId);
+                    option.textContent =
+                        `${exam.exam_name || 'Unnamed examination'} (ID: ${examId})`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                select.replaceChildren();
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'Could not load examinations';
+                select.appendChild(option);
+                console.error('Error loading examination options:', error);
+                document.getElementById('generation-status').textContent =
+                    'Unable to load examinations. Check that Django is running.';
+            }
+        }
+
+        // Load students.
+        async function loadStudents() {
+            const results = document.getElementById('student-results');
+            const studentList = document.getElementById('student-list');
+
+            results.style.display = 'block';
+            studentList.textContent = 'Loading students...';
+
+            try {
+                const response = await fetch('/api/students/');
+                if (!response.ok) throw new Error('Could not load students.');
+
+                const students = getRecords(await response.json());
+                if (!students) throw new Error('Unexpected student API response.');
+
+                displayRecords(studentList, students, 'No students found.');
+            } catch (error) {
+                studentList.textContent =
+                    'Unable to load students. Check that Django and the students API are running.';
+                console.error('Error loading students:', error);
+            }
+        }
+
+        // Load existing seating allocations.
+        async function loadSeating() {
+            const results = document.getElementById('seating-results');
+            const seatingList = document.getElementById('seating-list');
+            const status = document.getElementById('seating-status');
+
+            results.style.display = 'block';
+            status.textContent = 'Loading seating allocations...';
+            seatingList.replaceChildren();
+
+            try {
+                const response = await fetch('/api/allocations/');
+                if (!response.ok) throw new Error('Could not load seating allocations.');
+
+                const allocations = getRecords(await response.json());
+                if (!allocations) throw new Error('Unexpected allocations API response.');
+
+                status.textContent =
+                    `Found ${allocations.length} seating allocation record(s).`;
+
+                displayRecords(
+                    seatingList,
+                    allocations,
+                    'No seating allocations found.'
+                );
+            } catch (error) {
+                status.textContent = '';
+                seatingList.textContent =
+                    'Unable to load seating allocations. Check that Django and the allocations API are running.';
+                console.error('Error loading seating:', error);
+            }
+        }
+
+        // Generate seating for the selected exam.
+        async function generateSeating() {
+            const select = document.getElementById('exam-select');
+            const button = document.getElementById('generate-button');
+            const status = document.getElementById('generation-status');
+            const examId = select.value;
+
+            if (!examId) {
+                status.textContent = 'Please select an examination first.';
+                return;
+            }
+
+            const examName = select.options[select.selectedIndex].textContent;
+            const confirmed = window.confirm(
+                `Generate seating for ${examName}?\n\n` +
+                'This will create new allocation records in the database for students ' +
+                'who do not already have a seat for this examination. Existing allocations are not intentionally deleted.'
+            );
+
+            if (!confirmed) return;
+
+            button.disabled = true;
+            status.textContent = 'Generating seating...';
+
+            try {
+                const response = await fetch('/api/automatic-seating/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ exam_id: examId })
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || data.detail || 'The seating request failed.'
+                    );
+                }
+
+                status.textContent =
+                    `${data.message || 'Seating request completed.'} ` +
+                    `New allocations: ${data.new_allocations ?? 'Not reported'}. ` +
+                    `Students without seats: ${data.students_without_seats ?? 'Not reported'}.`;
+
+                await loadSeating();
+            } catch (error) {
+                status.textContent = `Unable to generate seating: ${error.message}`;
+                console.error('Error generating seating:', error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        // Populate the dropdown when the dashboard opens.
+        document.addEventListener('DOMContentLoaded', loadExamOptions);
+    </script>
+</body>
+</html>
